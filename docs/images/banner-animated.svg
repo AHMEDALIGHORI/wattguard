@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="WattGuard — Pakistan Electricity Slab and AI Energy Planner">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070b0e" />
+      <stop offset="55%" stop-color="#0b151c" />
+      <stop offset="100%" stop-color="#070b0e" />
+    </linearGradient>
+    <radialGradient id="glow" cx="78%" cy="50%" r="42%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.22" />
+      <stop offset="65%" stop-color="#14b8a6" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#070b0e" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="emeraldBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="100%" stop-color="#2dd4bf" />
+    </linearGradient>
+    <linearGradient id="topLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0" />
+      <stop offset="50%" stop-color="#34d399" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#14b8a6" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <style>
+    .title { font: 700 48px "Segoe UI", system-ui, -apple-system, sans-serif; fill: #f8fafc; letter-spacing: -0.02em; }
+    .sub { font: 400 19px "Segoe UI", system-ui, -apple-system, sans-serif; fill: #94a3b8; }
+    .mono { font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .mono-lg { font: 700 22px ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pulseRing {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 0.95; transform: scale(1.03); }
+    }
+    @keyframes barRescue {
+      0%, 15% { width: 325px; fill: #f43f5e; }
+      50%, 85% { width: 242px; fill: url(#emeraldBar); }
+      100% { width: 325px; fill: #f43f5e; }
+    }
+    @keyframes sweep {
+      0% { transform: translateX(-300px); }
+      100% { transform: translateX(1200px); }
+    }
+    .rotor { transform-origin: 960px 170px; animation: spin 7s linear infinite; }
+    .ring-pulse { transform-origin: 960px 170px; animation: pulseRing 3.6s ease-in-out infinite; }
+    .rescue-bar { animation: barRescue 6s ease-in-out infinite; }
+    .shimmer { animation: sweep 5.5s linear infinite; }
+  </style>
+
+  <!-- Outer rounded container -->
+  <rect width="1200" height="340" rx="20" fill="url(#bg)" stroke="#1e293b" stroke-width="1.5" />
+  <rect width="1200" height="340" rx="20" fill="url(#glow)" />
+
+  <!-- Subtle architectural grid -->
+  <g stroke="#ffffff" stroke-opacity="0.03" stroke-width="1">
+    <line x1="80" y1="0" x2="80" y2="340" />
+    <line x1="240" y1="0" x2="240" y2="340" />
+    <line x1="400" y1="0" x2="400" y2="340" />
+    <line x1="560" y1="0" x2="560" y2="340" />
+    <line x1="720" y1="0" x2="720" y2="340" />
+    <line x1="0" y1="85" x2="1200" y2="85" />
+    <line x1="0" y1="170" x2="1200" y2="170" />
+    <line x1="0" y1="255" x2="1200" y2="255" />
+  </g>
+
+  <!-- Animated top specular scan line -->
+  <rect class="shimmer" x="0" y="0" width="320" height="3" fill="url(#topLine)" />
+
+  <!-- Left Content -->
+  <g transform="translate(64, 52)">
+    <!-- Badge -->
+    <rect x="0" y="0" width="318" height="30" rx="8" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-opacity="0.35" />
+    <circle cx="16" cy="15" r="4" fill="#34d399" />
+    <text x="30" y="20" class="mono" fill="#6ee7b7">PAKISTAN DISCO SLAB &amp; AI PLANNER</text>
+
+    <!-- Main Title -->
+    <text x="0" y="92" class="title">WattGuard</text>
+    <text x="0" y="128" class="sub">Spot the 200-unit electricity cliff before your bill arrives.</text>
+
+    <!-- Animated Slab Cliff Bar Demo -->
+    <g transform="translate(0, 158)">
+      <text x="0" y="0" class="mono" fill="#94a3b8">LIVE SLAB RESCUE SIMULATION (200 kWh PROTECTED CLIFF)</text>
+      <rect x="0" y="12" width="420" height="22" rx="6" fill="#05080b" stroke="#1e293b" />
+      <rect class="rescue-bar" x="2" y="14" width="242" height="18" rx="5" fill="url(#emeraldBar)" />
+      <!-- 200 kWh cliff marker -->
+      <rect x="275" y="7" width="3" height="32" rx="1" fill="#f59e0b" />
+      <text x="285" y="28" class="mono" fill="#fbbf24">200 cap</text>
+    </g>
+
+    <!-- Live URL Footer -->
+    <text x="0" y="238" class="mono" fill="#34d399">https://wattguard.wattguard-pk.workers.dev</text>
+    <text x="365" y="238" class="mono" fill="#64748b">LESCO · KE · IESCO · MEPCO · FESCO · GEPCO</text>
+  </g>
+
+  <!-- Right: Animated 3D-style Induction Rotor Instrument -->
+  <g>
+    <!-- Outer machined ring -->
+    <circle cx="960" cy="170" r="112" fill="#0a1117" stroke="#334155" stroke-width="8" />
+    <circle class="ring-pulse" cx="960" cy="170" r="92" fill="none" stroke="#10b981" stroke-width="2.5" stroke-dasharray="14 8" />
+    <circle cx="960" cy="170" r="68" fill="#0f1821" stroke="#1e293b" stroke-width="2" />
+
+    <!-- Spinning 3-spoke induction rotor -->
+    <g class="rotor">
+      <rect x="955" y="110" width="10" height="52" rx="5" fill="#34d399" />
+      <rect x="955" y="110" width="10" height="52" rx="5" fill="#64748b" transform="rotate(120 960 170)" />
+      <rect x="955" y="110" width="10" height="52" rx="5" fill="#64748b" transform="rotate(240 960 170)" />
+    </g>
+
+    <!-- Center spindle -->
+    <circle cx="960" cy="170" r="18" fill="#1e293b" stroke="#475569" stroke-width="2" />
+    <circle cx="960" cy="170" r="6" fill="#34d399" />
+
+    <!-- Telemetry readout below rotor -->
+    <text x="960" y="312" text-anchor="middle" class="mono" fill="#94a3b8">REACT THREE FIBER · DUAL-AI FAILOVER</text>
+  </g>
+</svg>

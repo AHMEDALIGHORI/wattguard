@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>WattGuard — Full Narrated Project Walkthrough</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #070b0e;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    canvas { display: block; width: 1920px; height: 1080px; }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="1920" height="1080"></canvas>
+  <script>
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const W = 1920, H = 1080;
+
+    // Preload real live WattGuard screenshots from docs/images/
+    const imageMap = {};
+    const imageList = [
+      ['hero', '../docs/images/01-desktop-hero-3d-meter.png'],
+      ['shield', '../docs/images/02-protected-shield-pace-chart.png'],
+      ['ai', '../docs/images/03-ai-auditor-voice.png'],
+      ['solar', '../docs/images/04-solar-tou-report.png'],
+      ['urdu', '../docs/images/05-urdu-rtl-mode.png'],
+      ['mobile', '../docs/images/06-mobile-responsive-375px.png'],
+    ];
+
+    window.imagesReady = Promise.all(
+      imageList.map(([key, src]) => new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => { imageMap[key] = img; resolve(); };
+        img.onerror = () => resolve();
+        img.src = src;
+      }))
+    );
+
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+    const prog = (t, s, d) => clamp((t - s) / d, 0, 1);
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    }
+
+    function drawFrameBase(chapterNum, chapterTitle, accent = '#10b981', totalProgress = 0) {
+      ctx.fillStyle = '#070b0e';
+      ctx.fillRect(0, 0, W, H);
+
+      const g = ctx.createRadialGradient(W * 0.5, 0, 50, W * 0.5, 160, 1100);
+      g.addColorStop(0, accent === '#f43f5e' ? 'rgba(244,63,94,0.14)' : 'rgba(16,185,129,0.15)');
+      g.addColorStop(1, 'rgba(7,11,14,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      // Top bar
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.fillRect(0, 84, W, 1);
+
+      // Brand mark
+      roundRect(64, 24, 38, 38, 9);
+      ctx.fillStyle = '#10b981';
+      ctx.fill();
+      ctx.fillStyle = '#070b0e';
+      ctx.font = '700 22px sans-serif';
+      ctx.fillText('W', 72, 50);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 24px "Segoe UI", sans-serif';
+      ctx.fillText('WattGuard', 116, 51);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 18px monospace';
+      ctx.fillText(`CHAPTER 0${chapterNum} / 06  ·  ${chapterTitle.toUpperCase()}`, 280, 50);
+
+      // Live URL right-aligned
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#34d399';
+      ctx.font = '600 17px monospace';
+      ctx.fillText('wattguard.wattguard-pk.workers.dev', W - 64, 50);
+      ctx.textAlign = 'left';
+
+      // Bottom progress bar
+      ctx.fillStyle = '#111921';
+      ctx.fillRect(0, H - 6, W, 6);
+      ctx.fillStyle = accent;
+      ctx.fillRect(0, H - 6, W * clamp(totalProgress), 6);
+    }
+
+    function drawSubtitle(text) {
+      roundRect(140, H - 118, W - 280, 80, 16);
+      ctx.fillStyle = 'rgba(9, 14, 19, 0.92)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f1f5f9';
+      ctx.font = '500 25px "Segoe UI", sans-serif';
+      ctx.fillText(text, W / 2, H - 69);
+      ctx.textAlign = 'left';
+    }
+
+    function drawScreenshotCard(img, x, y, w, h, label) {
+      if (!img) return;
+      ctx.save();
+      roundRect(x, y, w, h, 18);
+      ctx.fillStyle = '#0b1218';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.stroke();
+
+      ctx.save();
+      roundRect(x + 2, y + 2, w - 4, h - 4, 16);
+      ctx.clip();
+      const scale = Math.min((w - 4) / img.width, (h - 4) / img.height);
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+      ctx.restore();
+
+      if (label) {
+        roundRect(x + 16, y + 16, ctx.measureText(label).width + 44, 34, 8);
+        ctx.fillStyle = 'rgba(7, 11, 14, 0.88)';
+        ctx.fill();
+        ctx.fillStyle = '#34d399';
+        ctx.font = '600 15px monospace';
+        ctx.fillText(label, x + 32, y + 38);
+      }
+      ctx.restore();
+    }
+
+    function drawBulletPanel(x, y, w, title, items, enterP) {
+      ctx.save();
+      ctx.globalAlpha = enterP;
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 44px "Segoe UI", sans-serif';
+      ctx.fillText(title, x, y + 44);
+
+      items.forEach((item, idx) => {
+        const iy = y + 108 + idx * 124;
+        roundRect(x, iy, w, 102, 14);
+        ctx.fillStyle = '#0e161d';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = item.color || '#34d399';
+        ctx.font = '700 16px monospace';
+        ctx.fillText(item.tag, x + 22, iy + 34);
+
+        ctx.fillStyle = '#f1f5f9';
+        ctx.font = '600 24px "Segoe UI", sans-serif';
+        ctx.fillText(item.head, x + 22, iy + 66);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '400 18px "Segoe UI", sans-serif';
+        ctx.fillText(item.sub, x + 22, iy + 91);
+      });
+      ctx.restore();
+    }
+
+    // Chapter timestamps synced to exact WAV durations:
+    // C1: 0.00 - 14.07 | C2: 14.07 - 30.19 | C3: 30.19 - 43.03
+    // C4: 43.03 - 58.40 | C5: 58.40 - 72.25 | C6: 72.25 - 86.33
+    const TOTAL = 86.33;
+
+    window.renderAtTime = function (t) {
+      if (t < 14.07) {
+        // Chapter 1: The Real-World Problem
+        const p = easeOut(prog(t, 0, 1.0));
+        drawFrameBase(1, 'The Problem in Pakistan', '#f43f5e', t / TOTAL);
+
+        ctx.save();
+        ctx.globalAlpha = p;
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 66px "Segoe UI", sans-serif';
+        ctx.fillText('Why Pakistani electricity bills', 96, 215);
+        ctx.fillStyle = '#fb7185';
+        ctx.fillText('suddenly double overnight.', 96, 295);
+
+        const crossed = t > 4.2;
+        const bill = crossed ? Math.round(4980 + easeOut(prog(t, 4.2, 1.8)) * 4560) : 4980;
+        const cards = [
+          { tag: 'STEP 1 · PROTECTED LIMIT', head: crossed ? '201 kWh (1 unit over!)' : '200 kWh (Protected)', sub: 'Crossing 200 kWh removes subsidized slabs immediately.', color: crossed ? '#fb7185' : '#34d399' },
+          { tag: 'STEP 2 · INSTANT BILL SHOCK', head: `Rs ${bill.toLocaleString('en-PK')} / month`, sub: 'Rate jumps from Rs 14.16 to Rs 34.26 + fixed charge + 18% GST.', color: '#fbbf24' },
+          { tag: 'STEP 3 · HIDDEN 6-MONTH TRAP', head: '+Rs 22,800 extra over 6 bills', sub: 'Protected status is locked out for 6 consecutive months.', color: '#fb7185' },
+        ];
+        cards.forEach((c, i) => {
+          const cx = 96 + i * 585;
+          roundRect(cx, 390, 550, 340, 22);
+          ctx.fillStyle = '#0e161d';
+          ctx.fill();
+          ctx.strokeStyle = i === 0 && crossed ? 'rgba(244,63,94,0.5)' : 'rgba(255,255,255,0.09)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = c.color;
+          ctx.font = '700 18px monospace';
+          ctx.fillText(c.tag, cx + 32, 450);
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '700 36px "Segoe UI", sans-serif';
+          ctx.fillText(c.head, cx + 32, 540);
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '400 22px "Segoe UI", sans-serif';
+          ctx.fillText(c.sub.slice(0, 40), cx + 32, 615);
+          ctx.fillText(c.sub.slice(40), cx + 32, 650);
+        });
+        ctx.restore();
+
+        drawSubtitle('Crossing 200 kWh by even 1 unit doubles your bill and removes Protected status for 6 consecutive months.');
+      } else if (t < 30.19) {
+        // Chapter 2: Meet WattGuard & Live 3D Meter
+        const local = t - 14.07;
+        const p = easeOut(prog(local, 0, 0.8));
+        drawFrameBase(2, 'Meet WattGuard · Live 3D Meter', '#10b981', t / TOTAL);
+        drawScreenshotCard(imageMap.hero, 64, 128, 1140, 770, 'LIVE APP · HERO & 3D ROTOR');
+        drawBulletPanel(1248, 138, 608, 'Instant Bill Clarity', [
+          { tag: 'ALL-PAKISTAN DISCOs', head: '6 Utility Providers', sub: 'LESCO, K-Electric, IESCO, MEPCO, FESCO & GEPCO.', color: '#34d399' },
+          { tag: 'REACT THREE FIBER 3D', head: 'Live Induction Rotor', sub: 'Spin speed & color react to real kWh/day burn rate.', color: '#2dd4bf' },
+          { tag: 'SLAB CLIFF GAUGE', head: '200 kWh Cliff Marker', sub: 'Shows exact safe daily budget & days remaining.', color: '#fbbf24' },
+          { tag: 'ZERO FRICTION', head: 'Instant Guest Mode', sub: '3 realistic sample homes + custom meter entry.', color: '#38bdf8' },
+        ], p);
+        drawSubtitle('WattGuard supports all 6 Pakistani DISCOs with a live 3D energy rotor and interactive Slab Cliff Meter.');
+      } else if (t < 43.03) {
+        // Chapter 3: 6-Month Shield, Pace Chart & Simulator
+        const local = t - 30.19;
+        const p = easeOut(prog(local, 0, 0.8));
+        drawFrameBase(3, 'Protected Shield & Simulator', '#10b981', t / TOTAL);
+        drawScreenshotCard(imageMap.shield, 64, 128, 1140, 770, 'LIVE APP · 6-MONTH SHIELD & PACE CHART');
+        drawBulletPanel(1248, 138, 608, 'Stay Under Slab', [
+          { tag: '6-MONTH SHIELD', head: 'Half-Year Penalty Alert', sub: 'Tracks 6-month streak and Rs 20k+ risk.', color: '#fbbf24' },
+          { tag: 'AUTO-FIT SOLVER', head: '1-Click Safe Cutbacks', sub: 'Adjusts AC, iron & motor hours to fit under cap.', color: '#34d399' },
+          { tag: 'CUSTOM + ROOMMATES', head: 'Split Across 1–6 People', sub: 'Add any appliance & calculate per-person PKR.', color: '#2dd4bf' },
+          { tag: 'WHATSAPP EXPORT', head: 'Share Family / Flat Plan', sub: '1-click copy & WhatsApp share in English or Urdu.', color: '#38bdf8' },
+        ], p);
+        drawSubtitle('Track your 6-month protected streak, customize appliances, split roommate bills, and click Auto-Fit.');
+      } else if (t < 58.40) {
+        // Chapter 4: Dual-AI Tools & Voice Assistant
+        const local = t - 43.03;
+        const p = easeOut(prog(local, 0, 0.8));
+        drawFrameBase(4, 'Dual-AI Engine & Voice', '#14b8a6', t / TOTAL);
+        drawScreenshotCard(imageMap.ai, 64, 128, 1140, 770, 'LIVE APP · AI BILL AUDITOR & VOICE');
+        drawBulletPanel(1248, 138, 608, 'Practical Edge AI', [
+          { tag: 'DUAL-AI FAILOVER', head: 'Cloudflare AI + Gemini', sub: 'Auto-switches on rate limits for zero downtime.', color: '#34d399' },
+          { tag: 'AI METER SCANNER', head: 'Snap Photo -> kWh', sub: 'Vision AI extracts 5-digit meter counter digits.', color: '#2dd4bf' },
+          { tag: 'OVERBILLING AUDITOR', head: 'Catch Estimation Errors', sub: 'Generates ready-to-file DISCO SDO complaint letter.', color: '#fbbf24' },
+          { tag: 'VOICE ASSISTANT', head: 'Urdu & English Hands-Free', sub: 'Say "Meter 14390" or "AC kam karo" to update.', color: '#38bdf8' },
+        ], p);
+        drawSubtitle('Powered by Cloudflare Workers AI with automatic Gemini failover: scan meters, audit bills, and speak in Urdu.');
+      } else if (t < 72.25) {
+        // Chapter 5: Solar ROI, TOU, Urdu RTL & Mobile 375px
+        const local = t - 58.40;
+        const p = easeOut(prog(local, 0, 0.8));
+        drawFrameBase(5, 'Solar ROI, Urdu RTL & Mobile', '#10b981', t / TOTAL);
+        drawScreenshotCard(imageMap.solar, 64, 128, 760, 370, 'SOLAR ROI, UPS LOSS & 24H TOU');
+        drawScreenshotCard(imageMap.urdu, 64, 520, 760, 378, 'FULL URDU RTL MODE');
+        drawScreenshotCard(imageMap.mobile, 860, 128, 410, 770, 'MOBILE 375PX');
+        drawBulletPanel(1306, 138, 550, 'Built for Everyone', [
+          { tag: 'SOLAR & UPS ROI', head: '3/5/10 kW Payback', sub: 'Estimates solar offset & hidden UPS waste.', color: '#fbbf24' },
+          { tag: 'PEAK TOU & CO2', head: 'PNG Report Card', sub: 'Downloadable summary + kg CO2 prevented.', color: '#34d399' },
+          { tag: 'INCLUSIVE DESIGN', head: '1-Click Urdu RTL', sub: 'Natural Urdu interface & WhatsApp summary.', color: '#2dd4bf' },
+          { tag: '100% RESPONSIVE', head: '0 Overflow on 375px', sub: 'Verified across mobile, tablet & desktop.', color: '#38bdf8' },
+        ], p);
+        drawSubtitle('Estimate solar payback, UPS waste, and CO2 saved—with full Urdu RTL and 100% mobile responsiveness.');
+      } else {
+        // Chapter 6: Architecture & Live URL Outro
+        const local = t - 72.25;
+        const p = easeOut(prog(local, 0, 0.8));
+        drawFrameBase(6, 'Architecture & Live Demo', '#10b981', t / TOTAL);
+
+        ctx.save();
+        ctx.globalAlpha = p;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#34d399';
+        ctx.font = '600 22px monospace';
+        ctx.fillText('PROBLEM TO PRODUCT HACKATHON · THEME 05 SUSTAINABILITY', W / 2, 240);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 96px "Segoe UI", sans-serif';
+        ctx.fillText('WattGuard', W / 2, 360);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '400 32px "Segoe UI", sans-serif';
+        ctx.fillText('Pakistan Electricity Slab & AI Energy Planner', W / 2, 425);
+
+        // Stack pills
+        const stack = ['React 19 + R3F 3D', 'Tailwind CSS v4', 'Clerk Auth', 'Supabase Postgres', 'Cloudflare AI + Gemini'];
+        stack.forEach((s, i) => {
+          const sx = 210 + i * 305;
+          roundRect(sx, 495, 285, 58, 12);
+          ctx.fillStyle = '#0e161d';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(16,185,129,0.35)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '600 20px monospace';
+          ctx.fillText(s, sx + 142, 532);
+        });
+
+        // Live URL CTA
+        roundRect(W / 2 - 430, 620, 860, 88, 20);
+        const grad = ctx.createLinearGradient(W / 2 - 430, 620, W / 2 + 430, 708);
+        grad.addColorStop(0, '#10b981');
+        grad.addColorStop(1, '#14b8a6');
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.fillStyle = '#070b0e';
+        ctx.font = '700 30px monospace';
+        ctx.fillText('https://wattguard.wattguard-pk.workers.dev', W / 2, 675);
+        ctx.textAlign = 'left';
+        ctx.restore();
+
+        drawSubtitle('Try WattGuard live right now at https://wattguard.wattguard-pk.workers.dev — no login required.');
+      }
+    };
+  </script>
+</body>
+</html>

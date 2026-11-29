@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 130" width="1100" height="130" role="img" aria-label="WattGuard Dual-AI Failover Flow">
+  <defs>
+    <linearGradient id="nodeBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#111a22" />
+      <stop offset="100%" stop-color="#0a1016" />
+    </linearGradient>
+  </defs>
+  <style>
+    .lbl { font: 600 14px "Segoe UI", system-ui, sans-serif; fill: #f1f5f9; }
+    .sub { font: 500 11px ui-monospace, monospace; fill: #94a3b8; }
+    @keyframes dash {
+      to { stroke-dashoffset: -40; }
+    }
+    .flow { stroke-dasharray: 8 6; animation: dash 1.4s linear infinite; }
+  </style>
+
+  <rect width="1100" height="130" rx="14" fill="#070b0e" stroke="#1e293b" />
+
+  <!-- Connecting animated lines -->
+  <line class="flow" x1="220" y1="65" x2="345" y2="65" stroke="#14b8a6" stroke-width="2.5" />
+  <line class="flow" x1="565" y1="50" x2="720" y2="38" stroke="#10b981" stroke-width="2.5" />
+  <line class="flow" x1="565" y1="80" x2="720" y2="92" stroke="#f59e0b" stroke-width="2.5" />
+
+  <!-- Node 1: Client -->
+  <rect x="24" y="25" width="196" height="80" rx="12" fill="url(#nodeBg)" stroke="#334155" />
+  <text x="122" y="58" text-anchor="middle" class="lbl">WattGuard SPA</text>
+  <text x="122" y="80" text-anchor="middle" class="sub">React 19 · R3F · Clerk</text>
+
+  <!-- Node 2: Edge Worker -->
+  <rect x="345" y="25" width="220" height="80" rx="12" fill="url(#nodeBg)" stroke="#10b981" stroke-opacity="0.6" />
+  <text x="455" y="58" text-anchor="middle" class="lbl">Cloudflare Worker</text>
+  <text x="455" y="80" text-anchor="middle" class="sub">Dual-AI Failover Router</text>
+
+  <!-- Node 3: Cloudflare AI -->
+  <rect x="720" y="14" width="350" height="44" rx="10" fill="url(#nodeBg)" stroke="#10b981" stroke-opacity="0.5" />
+  <circle cx="742" cy="36" r="5" fill="#34d399" />
+  <text x="758" y="41" class="lbl">Cloudflare Workers AI (Llama 3.1 / 3.2)</text>
+
+  <!-- Node 4: Gemini API -->
+  <rect x="720" y="72" width="350" height="44" rx="10" fill="url(#nodeBg)" stroke="#f59e0b" stroke-opacity="0.5" />
+  <circle cx="742" cy="94" r="5" fill="#fbbf24" />
+  <text x="758" y="99" class="lbl">Gemini API Auto-Failover (429 Cooldown)</text>
+</svg>

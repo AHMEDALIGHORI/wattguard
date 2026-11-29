@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>WattGuard — Motion Promo (iart-ai/motion-skills)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #070b0e;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    canvas { display: block; width: 1920px; height: 1080px; }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="1920" height="1080"></canvas>
+  <script>
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const W = 1920, H = 1080;
+
+    // Easing functions (iart-ai/motion-skills craft)
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const easeOutExpo = (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+    const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const prog = (t, start, dur) => clamp((t - start) / dur, 0, 1);
+
+    function drawBg(t, accentRgb = '16, 185, 129') {
+      ctx.fillStyle = '#070b0e';
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle atmospheric radial glow
+      const g = ctx.createRadialGradient(W * 0.5, H * 0.15, 40, W * 0.5, H * 0.25, 1100);
+      g.addColorStop(0, `rgba(${accentRgb}, 0.16)`);
+      g.addColorStop(0.6, `rgba(${accentRgb}, 0.04)`);
+      g.addColorStop(1, 'rgba(7, 11, 14, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle architectural grid lines
+      ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+      ctx.lineWidth = 1;
+      for (let x = 120; x < W; x += 120) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = 120; y < H; y += 120) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    }
+
+    // Scene 1 (0 - 4.5s): The 200-Unit LESCO Cliff Problem (Kinetic Typography)
+    function sceneProblem(t) {
+      const local = t;
+      const out = 1 - easeInOutCubic(prog(local, 4.0, 0.5));
+      drawBg(t, '244, 63, 94');
+      ctx.save();
+      ctx.globalAlpha = out;
+
+      const p1 = easeOutExpo(prog(local, 0.15, 0.7));
+      const p2 = easeOutExpo(prog(local, 0.75, 0.75));
+      const p3 = easeOutExpo(prog(local, 1.5, 0.8));
+
+      // Tag pill
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.14)';
+      roundRect(140, 210 + (1 - p1) * 24, 390, 48, 12);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.4)';
+      ctx.stroke();
+      ctx.fillStyle = '#fda4af';
+      ctx.font = '600 22px monospace';
+      ctx.fillText('LAHORE · LESCO TARIFF CLIFF', 168, 242 + (1 - p1) * 24);
+
+      // Headline
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 108px "Segoe UI", sans-serif';
+      ctx.fillText('1 extra unit.', 140, 390 + (1 - p1) * 50);
+
+      ctx.fillStyle = '#fb7185';
+      ctx.globalAlpha = out * p2;
+      ctx.fillText('Double the bill.', 140, 515 + (1 - p2) * 50);
+
+      // Animated counter: 200 -> 201 kWh
+      ctx.globalAlpha = out * p3;
+      const crossed = local > 2.4;
+      const billVal = crossed
+        ? Math.round(4980 + easeOutExpo(prog(local, 2.4, 0.9)) * 4560)
+        : 4980;
+      const unitsVal = crossed ? 201 : 200;
+
+      roundRect(140, 600, 1640, 250, 24);
+      ctx.fillStyle = '#0e161d';
+      ctx.fill();
+      ctx.strokeStyle = crossed ? 'rgba(244, 63, 94, 0.45)' : 'rgba(16, 185, 129, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 24px monospace';
+      ctx.fillText('MONTHLY CONSUMPTION', 200, 670);
+      ctx.fillText('ESTIMATED LESCO BILL', 760, 670);
+      ctx.fillText('6-MONTH PROTECTED PENALTY', 1300, 670);
+
+      ctx.fillStyle = crossed ? '#fb7185' : '#34d399';
+      ctx.font = '700 84px monospace';
+      ctx.fillText(`${unitsVal} kWh`, 200, 775);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(`Rs ${billVal.toLocaleString('en-PK')}`, 760, 775);
+
+      ctx.fillStyle = crossed ? '#fbbf24' : '#64748b';
+      ctx.font = '700 64px monospace';
+      ctx.fillText(crossed ? '+Rs 22,800' : 'Protected', 1300, 770);
+
+      ctx.restore();
+    }
+
+    // Scene 2 (4.5 - 10.5s): Meet WattGuard + Live Rotor & Slab Cliff Rescue Data-Viz
+    function sceneSolution(t) {
+      const local = t - 4.5;
+      const enter = easeOutCubic(prog(local, 0, 0.5));
+      const out = 1 - easeInOutCubic(prog(local, 5.5, 0.5));
+      const rescue = easeInOutCubic(prog(local, 2.2, 1.8)); // 0 = 223 kWh danger -> 1 = 194 kWh safe
+      const units = Math.round(223 - rescue * 29);
+      const bill = Math.round(9540 - rescue * 4560);
+      const safe = units <= 200;
+
+      drawBg(t, safe ? '16, 185, 129' : '245, 158, 11');
+      ctx.save();
+      ctx.globalAlpha = enter * out;
+
+      // Brand header
+      roundRect(140, 110, 56, 56, 14);
+      const bgGrad = ctx.createLinearGradient(140, 110, 196, 166);
+      bgGrad.addColorStop(0, '#34d399');
+      bgGrad.addColorStop(1, '#14b8a6');
+      ctx.fillStyle = bgGrad;
+      ctx.fill();
+      ctx.fillStyle = '#070b0e';
+      ctx.font = '800 32px sans-serif';
+      ctx.fillText('⚡', 153, 150);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 44px "Segoe UI", sans-serif';
+      ctx.fillText('WattGuard', 216, 154);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 28px "Segoe UI", sans-serif';
+      ctx.fillText('Spot the 200-unit cliff before bill day.', 140, 230);
+
+      // Left: Animated 3D-style Rotor Gauge
+      const cx = 420, cy = 560;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 220, 0, Math.PI * 2);
+      ctx.fillStyle = '#0c131a';
+      ctx.fill();
+      ctx.lineWidth = 14;
+      ctx.strokeStyle = '#1e293b';
+      ctx.stroke();
+
+      // 24 ticks
+      const activeTicks = Math.round((units / 250) * 24);
+      const tickColor = safe ? '#10b981' : '#f43f5e';
+      for (let i = 0; i < 24; i++) {
+        const angle = Math.PI * 0.75 + (i / 23) * Math.PI * 1.5;
+        const x1 = cx + Math.cos(angle) * 165;
+        const y1 = cy + Math.sin(angle) * 165;
+        const x2 = cx + Math.cos(angle) * 195;
+        const y2 = cy + Math.sin(angle) * 195;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = i < activeTicks ? tickColor : '#1e293b';
+        ctx.stroke();
+      }
+
+      // Spinning inner rotor
+      const spinAngle = local * (safe ? 1.8 : 4.2);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(spinAngle);
+      for (let k = 0; k < 3; k++) {
+        ctx.rotate((Math.PI * 2) / 3);
+        ctx.fillStyle = k === 0 ? tickColor : '#475569';
+        roundRect(-8, -110, 16, 85, 8);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 32, 0, Math.PI * 2);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+
+      // Right: Animated Slab Cliff Bar + Savings Readout
+      const rx = 740;
+      roundRect(rx, 320, 1040, 480, 24);
+      ctx.fillStyle = '#0e161d';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 24px monospace';
+      ctx.fillText(safe ? 'AUTO-FIT APPLIED · BACK IN PROTECTED SLAB' : 'CURRENT PACE · BREACHING 200 KWH CLIFF', rx + 48, 385);
+
+      ctx.fillStyle = safe ? '#34d399' : '#fb7185';
+      ctx.font = '700 88px monospace';
+      ctx.fillText(`${units} kWh`, rx + 48, 495);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 72px monospace';
+      ctx.fillText(`Rs ${bill.toLocaleString('en-PK')}`, rx + 510, 490);
+
+      // Bar track
+      const bx = rx + 48, by = 560, bw = 944, bh = 54;
+      roundRect(bx, by, bw, bh, 14);
+      ctx.fillStyle = '#070b0e';
+      ctx.fill();
+
+      const fillW = (units / 300) * bw;
+      roundRect(bx, by, fillW, bh, 14);
+      const barGrad = ctx.createLinearGradient(bx, by, bx + fillW, by);
+      barGrad.addColorStop(0, safe ? '#059669' : '#e11d48');
+      barGrad.addColorStop(1, safe ? '#2dd4bf' : '#fb7185');
+      ctx.fillStyle = barGrad;
+      ctx.fill();
+
+      // 200 kWh Cliff Marker
+      const cliffX = bx + (200 / 300) * bw;
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(cliffX - 2, by - 14, 4, bh + 28);
+      ctx.font = '700 22px monospace';
+      ctx.fillText('200 kWh PROTECTED CLIFF', cliffX - 150, by - 24);
+
+      // Bottom saving pill
+      ctx.fillStyle = safe ? '#34d399' : '#94a3b8';
+      ctx.font = '600 32px "Segoe UI", sans-serif';
+      ctx.fillText(
+        safe ? 'Saving Rs 4,560 this cycle + protecting 6 months of bills' : 'Trimming AC by 1.5 h/day + batching clothes iron…',
+        rx + 48,
+        720
+      );
+
+      ctx.restore();
+    }
+
+    // Scene 3 (10.5 - 16.0s): 14 Live Features & Dual-AI Failover Architecture
+    function sceneFeatures(t) {
+      const local = t - 10.5;
+      const enter = easeOutCubic(prog(local, 0, 0.45));
+      const out = 1 - easeInOutCubic(prog(local, 5.0, 0.5));
+      drawBg(t, '20, 184, 166');
+      ctx.save();
+      ctx.globalAlpha = enter * out;
+
+      ctx.fillStyle = '#2dd4bf';
+      ctx.font = '600 24px monospace';
+      ctx.fillText('FULL-STACK AI ARCHITECTURE', 140, 150);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 68px "Segoe UI", sans-serif';
+      ctx.fillText('Built for every home & hostel in Pakistan', 140, 235);
+
+      const cards = [
+        { title: 'Dual-AI Auto-Failover', sub: 'Gemini 2.5 Flash + Cloudflare Workers AI', tag: 'ZERO DOWNTIME', color: '#34d399' },
+        { title: 'AI Meter Photo Scanner', sub: 'Snap LESCO meter photo -> instant kWh', tag: 'VISION AI', color: '#2dd4bf' },
+        { title: 'Paper Bill Overbill Auditor', sub: 'Detects estimation errors + SDO complaint', tag: 'OVERBILL CHECK', color: '#fbbf24' },
+        { title: 'All-Pakistan Multi-DISCO', sub: 'LESCO · KE · IESCO · MEPCO · FESCO · GEPCO', tag: 'NATIONWIDE', color: '#38bdf8' },
+        { title: 'Urdu RTL + Voice Assistant', sub: 'Speak in Urdu/English + WhatsApp export', tag: 'INCLUSIVE', color: '#a7f3d0' },
+        { title: 'Solar ROI + PNG Report + CO2', sub: 'Clerk Auth + Supabase Postgres Cloud Sync', tag: 'SUSTAINABILITY', color: '#34d399' },
+      ];
+
+      cards.forEach((c, idx) => {
+        const col = idx % 3;
+        const row = Math.floor(idx / 3);
+        const st = easeOutExpo(prog(local, 0.25 + idx * 0.18, 0.65));
+        const x = 140 + col * 560;
+        const y = 310 + row * 320 + (1 - st) * 40;
+
+        ctx.save();
+        ctx.globalAlpha = enter * out * st;
+        roundRect(x, y, 520, 275, 22);
+        ctx.fillStyle = '#0e161d';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+        ctx.stroke();
+
+        ctx.fillStyle = c.color;
+        ctx.font = '700 18px monospace';
+        ctx.fillText(c.tag, x + 36, y + 60);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 34px "Segoe UI", sans-serif';
+        ctx.fillText(c.title, x + 36, y + 128);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '400 24px "Segoe UI", sans-serif';
+        ctx.fillText(c.sub, x + 36, y + 185);
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    // Scene 4 (16.0 - 20.0s): Live URL & GDG COMSATS Lahore CTA
+    function sceneOutro(t) {
+      const local = t - 16.0;
+      const enter = easeOutExpo(prog(local, 0, 0.7));
+      drawBg(t, '16, 185, 129');
+      ctx.save();
+      ctx.globalAlpha = enter;
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#34d399';
+      ctx.font = '600 26px monospace';
+      ctx.fillText('GDG ON CAMPUS COMSATS LAHORE · THEME 05 SUSTAINABILITY', W / 2, 330 + (1 - enter) * 20);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 112px "Segoe UI", sans-serif';
+      ctx.fillText('WattGuard', W / 2, 470 + (1 - enter) * 30);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '400 38px "Segoe UI", sans-serif';
+      ctx.fillText('Stay under your electricity slab before bill day.', W / 2, 550);
+
+      // URL pill
+      roundRect(W / 2 - 470, 620, 940, 88, 20);
+      const pillGrad = ctx.createLinearGradient(W / 2 - 470, 620, W / 2 + 470, 708);
+      pillGrad.addColorStop(0, '#10b981');
+      pillGrad.addColorStop(1, '#14b8a6');
+      ctx.fillStyle = pillGrad;
+      ctx.fill();
+
+      ctx.fillStyle = '#070b0e';
+      ctx.font = '700 30px monospace';
+      ctx.fillText('wattguard.wattguard-pk.workers.dev', W / 2, 675);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 22px monospace';
+      ctx.fillText('React Three Fiber · Clerk · Supabase · Cloudflare Workers AI · Gemini', W / 2, 810);
+
+      ctx.textAlign = 'left';
+      ctx.restore();
+    }
+
+    window.renderAtTime = function (t) {
+      if (t < 4.5) sceneProblem(t);
+      else if (t < 10.5) sceneSolution(t);
+      else if (t < 16.0) sceneFeatures(t);
+      else sceneOutro(t);
+    };
+
+    // Initial preview frame
+    window.renderAtTime(7.8);
+  </script>
+</body>
+</html>
