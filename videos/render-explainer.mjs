@@ -5,10 +5,10 @@ import path from 'node:path';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const FFMPEG = 'C:\\Users\\user\\.gemini\\antigravity\\brain\\5f9cd6ae-05b0-480f-9deb-0224ea8939c8\\scratch\\node_modules\\ffmpeg-static\\ffmpeg.exe';
 const HTML_URL = 'file:///D:/wattguard/videos/full-explainer.html';
-const AUDIO_WAV = 'D:\\wattguard\\videos\\audio\\narration.wav';
+const AUDIO_WAV = 'D:\\wattguard\\videos\\audio\\narration-neural.mp3';
 const OUT_MP4 = 'D:\\wattguard\\videos\\wattguard-full-explainer.mp4';
 const FPS = 15;
-const DURATION = 86.4;
+const DURATION = 81.0;
 const TOTAL_FRAMES = Math.ceil(FPS * DURATION);
 const PORT = 9235;
 

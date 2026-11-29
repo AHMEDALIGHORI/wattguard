@@ -171,13 +171,13 @@
       ctx.restore();
     }
 
-    // Chapter timestamps synced to exact WAV durations:
-    // C1: 0.00 - 14.07 | C2: 14.07 - 30.19 | C3: 30.19 - 43.03
-    // C4: 43.03 - 58.40 | C5: 58.40 - 72.25 | C6: 72.25 - 86.33
-    const TOTAL = 86.33;
+    // Chapter timestamps synced to exact en-US-AndrewNeural durations:
+    // C1: 0.00 - 12.84 | C2: 12.84 - 28.75 | C3: 28.75 - 40.51
+    // C4: 40.51 - 56.57 | C5: 56.57 - 68.74 | C6: 68.74 - 80.96
+    const TOTAL = 80.96;
 
     window.renderAtTime = function (t) {
-      if (t < 14.07) {
+      if (t < 12.84) {
         // Chapter 1: The Real-World Problem
         const p = easeOut(prog(t, 0, 1.0));
         drawFrameBase(1, 'The Problem in Pakistan', '#f43f5e', t / TOTAL);
@@ -222,9 +222,9 @@
         ctx.restore();
 
         drawSubtitle('Crossing 200 kWh by even 1 unit doubles your bill and removes Protected status for 6 consecutive months.');
-      } else if (t < 30.19) {
+      } else if (t < 28.75) {
         // Chapter 2: Meet WattGuard & Live 3D Meter
-        const local = t - 14.07;
+        const local = t - 12.84;
         const p = easeOut(prog(local, 0, 0.8));
         drawFrameBase(2, 'Meet WattGuard · Live 3D Meter', '#10b981', t / TOTAL);
         drawScreenshotCard(imageMap.hero, 64, 128, 1140, 770, 'LIVE APP · HERO & 3D ROTOR');
@@ -235,9 +235,9 @@
           { tag: 'ZERO FRICTION', head: 'Instant Guest Mode', sub: '3 realistic sample homes + custom meter entry.', color: '#38bdf8' },
         ], p);
         drawSubtitle('WattGuard supports all 6 Pakistani DISCOs with a live 3D energy rotor and interactive Slab Cliff Meter.');
-      } else if (t < 43.03) {
+      } else if (t < 40.51) {
         // Chapter 3: 6-Month Shield, Pace Chart & Simulator
-        const local = t - 30.19;
+        const local = t - 28.75;
         const p = easeOut(prog(local, 0, 0.8));
         drawFrameBase(3, 'Protected Shield & Simulator', '#10b981', t / TOTAL);
         drawScreenshotCard(imageMap.shield, 64, 128, 1140, 770, 'LIVE APP · 6-MONTH SHIELD & PACE CHART');
@@ -248,9 +248,9 @@
           { tag: 'WHATSAPP EXPORT', head: 'Share Family / Flat Plan', sub: '1-click copy & WhatsApp share in English or Urdu.', color: '#38bdf8' },
         ], p);
         drawSubtitle('Track your 6-month protected streak, customize appliances, split roommate bills, and click Auto-Fit.');
-      } else if (t < 58.40) {
+      } else if (t < 56.57) {
         // Chapter 4: Dual-AI Tools & Voice Assistant
-        const local = t - 43.03;
+        const local = t - 40.51;
         const p = easeOut(prog(local, 0, 0.8));
         drawFrameBase(4, 'Dual-AI Engine & Voice', '#14b8a6', t / TOTAL);
         drawScreenshotCard(imageMap.ai, 64, 128, 1140, 770, 'LIVE APP · AI BILL AUDITOR & VOICE');
@@ -261,9 +261,9 @@
           { tag: 'VOICE ASSISTANT', head: 'Urdu & English Hands-Free', sub: 'Say "Meter 14390" or "AC kam karo" to update.', color: '#38bdf8' },
         ], p);
         drawSubtitle('Powered by Cloudflare Workers AI with automatic Gemini failover: scan meters, audit bills, and speak in Urdu.');
-      } else if (t < 72.25) {
+      } else if (t < 68.74) {
         // Chapter 5: Solar ROI, TOU, Urdu RTL & Mobile 375px
-        const local = t - 58.40;
+        const local = t - 56.57;
         const p = easeOut(prog(local, 0, 0.8));
         drawFrameBase(5, 'Solar ROI, Urdu RTL & Mobile', '#10b981', t / TOTAL);
         drawScreenshotCard(imageMap.solar, 64, 128, 760, 370, 'SOLAR ROI, UPS LOSS & 24H TOU');
@@ -278,7 +278,7 @@
         drawSubtitle('Estimate solar payback, UPS waste, and CO2 saved—with full Urdu RTL and 100% mobile responsiveness.');
       } else {
         // Chapter 6: Architecture & Live URL Outro
-        const local = t - 72.25;
+        const local = t - 68.74;
         const p = easeOut(prog(local, 0, 0.8));
         drawFrameBase(6, 'Architecture & Live Demo', '#10b981', t / TOTAL);
 
