@@ -670,6 +670,27 @@ export function App({ hasClerk = false }: { hasClerk?: boolean }) {
                 disco={state.disco}
                 actualUnits={projection.unitsUsedSoFar}
                 isProtectedEligible={state.isProtectedEligible}
+                onApplyParsedBill={(bill) =>
+                  setState((prev) => ({
+                    ...prev,
+                    disco: bill.disco,
+                    householdName: `${bill.disco} Uploaded Bill`,
+                    previousReading:
+                      bill.previousReading !== undefined
+                        ? bill.previousReading
+                        : prev.previousReading,
+                    currentReading:
+                      bill.previousReading !== undefined
+                        ? Math.max(
+                            bill.currentReading ?? bill.previousReading,
+                            bill.previousReading + bill.billedUnits
+                          )
+                        : prev.previousReading + bill.billedUnits,
+                    daysElapsed: 30,
+                    targetSlabUnits: bill.billedUnits <= 100 ? 100 : bill.billedUnits <= 200 ? 200 : 300,
+                    isProtectedEligible: bill.billedUnits <= 200,
+                  }))
+                }
               />
               <VoiceAssistant
                 onVoiceReading={(reading) =>

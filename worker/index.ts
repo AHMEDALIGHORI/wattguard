@@ -128,6 +128,127 @@ export default {
       return Response.json({ geminiStatus, cfStatus });
     }
 
+    // Dual-AI Pakistani E-Bill Scanner (accepts extracted PDF text or uploaded bill image)
+    if (request.method === 'POST' && url.pathname === '/api/ai/scan-bill') {
+      try {
+        const body = (await request.json()) as {
+          billText?: string;
+          imageBase64?: string;
+          mimeType?: string;
+        };
+
+        const prompt =
+          'Extract JSON ONLY from this Pakistani electricity bill (KE, LESCO, IESCO, MEPCO, FESCO, GEPCO). Keys: {"disco":"KE|LESCO|IESCO|MEPCO|FESCO|GEPCO","billedUnits":number,"billedAmountPkr":number,"previousReading":number,"currentReading":number,"tariffNote":string,"chargeMode":string}. Reply with raw JSON only.';
+
+        const providers = getProviderOrder(env);
+        for (const provider of providers) {
+          if (provider === 'cloudflare' && env.AI) {
+            try {
+              const out = body.imageBase64
+                ? ((await env.AI.run(CF_VISION_MODEL, {
+                    messages: [
+                      {
+                        role: 'user',
+                        content: [
+                          { type: 'text', text: prompt },
+                          {
+                            type: 'image_url',
+                            image_url: {
+                              url: `data:${body.mimeType || 'image/jpeg'};base64,${body.imageBase64}`,
+                            },
+                          },
+                        ],
+                      },
+                    ],
+                    max_tokens: 180,
+                  })) as { response?: string; choices?: Array<{ message?: { content?: string } }> })
+                : ((await env.AI.run(CF_TEXT_MODEL, {
+                    messages: [
+                      { role: 'system', content: prompt },
+                      { role: 'user', content: String(body.billText || '').slice(0, 2800) },
+                    ],
+                    max_tokens: 280,
+                  })) as { response?: string; choices?: Array<{ message?: { content?: string } }> });
+
+              const raw = String(out?.response || out?.choices?.[0]?.message?.content || '');
+              const jsonMatch = raw.match(/\{[\s\S]*\}/);
+              if (jsonMatch) {
+                const parsed = JSON.parse(jsonMatch[0]);
+                return Response.json({
+                  ...parsed,
+                  source: body.imageBase64 ? 'vision-ai' : 'pdf-text-ai',
+                });
+              }
+            } catch {
+              cfCooldownUntil = Date.now() + 60_000;
+            }
+          }
+
+          if (provider === 'gemini' && env.GEMINI_API_KEY) {
+            try {
+              const parts: Array<Record<string, unknown>> = body.imageBase64
+                ? [
+                    { text: prompt },
+                    { inlineData: { mimeType: body.mimeType || 'image/jpeg', data: body.imageBase64 } },
+                  ]
+                : [{ text: `${prompt}\n\n${String(body.billText || '').slice(0, 2800)}` }];
+
+              const raw = await callGemini(env.GEMINI_API_KEY, parts, 280);
+              const jsonMatch = raw?.match(/\{[\s\S]*\}/);
+              if (jsonMatch) {
+                const parsed = JSON.parse(jsonMatch[0]);
+                return Response.json({
+                  ...parsed,
+                  source: body.imageBase64 ? 'vision-ai' : 'pdf-text-ai',
+                });
+              }
+            } catch {
+              geminiCooldownUntil = Date.now() + 60_000;
+            }
+          }
+        }
+
+        // Deterministic server-side Pakistani DISCO/KE text extractor fallback
+        if (body.billText) {
+          const text = String(body.billText).replace(/\s+/g, ' ').trim();
+          const upper = text.toUpperCase();
+          const disco = upper.includes('K-ELECTRIC') || upper.includes('KE.COM.PK') || /\bKE\b/.test(upper)
+            ? 'KE'
+            : upper.includes('IESCO') ? 'IESCO'
+            : upper.includes('MEPCO') ? 'MEPCO'
+            : upper.includes('FESCO') ? 'FESCO'
+            : upper.includes('GEPCO') ? 'GEPCO'
+            : 'LESCO';
+          const uMatch =
+            text.match(/(\d{1,4})\s*units\s*=/i) ||
+            text.match(/Variable\s+Upto\s+50\s+Units[^0-9]*(\d{1,4})/i) ||
+            text.match(/Energy\s+Detection\s+(\d{1,4}(?:\.\d+)?)/i) ||
+            text.match(/Units\s+(?:Consumed|Billed)\s*[:\-]?\s*(\d{1,4})/i);
+          const aMatch =
+            text.match(/Amount\s+Payable\s+within\s+Due\s+Date\s*(?:Rs\.?)?\s*([\d,]+(?:\.\d+)?)/i) ||
+            text.match(/Current\s+Bill\s+Amount\s*(?:Rs\.?)?\s*([\d,]+(?:\.\d+)?)/i) ||
+            text.match(/Amount\s+Due[^0-9]{0,20}(?:Rs\.?)?\s*([\d,]+(?:\.\d+)?)/i);
+          const rMatch = text.match(/Energy\s+(\d{2,6})\s+(\d{2,6})\s+\d+/i);
+          const mMatch = text.match(/Bill\s+Charge\s+Mode\s*:\s*([A-Z]+)/i);
+
+          return Response.json({
+            disco,
+            billedUnits: uMatch ? Math.round(Number(uMatch[1])) : 0,
+            billedAmountPkr: aMatch ? Math.round(Number(aMatch[1].replace(/,/g, ''))) : 0,
+            previousReading: rMatch ? Number(rMatch[1]) : undefined,
+            currentReading: rMatch ? Number(rMatch[2]) : undefined,
+            tariffNote: upper.includes('LIFE LINE') ? 'Life Line (Upto 50 Units @ Rs 3.95)' : 'Residential A1-R',
+            chargeMode: mMatch ? mMatch[1].toUpperCase() : undefined,
+            source: 'pdf-parser',
+          });
+        }
+
+        return Response.json({ error: 'Could not extract structured bill fields' }, { status: 422 });
+      } catch {
+        return Response.json({ error: 'Invalid bill scan request' }, { status: 400 });
+      }
+    }
+
     // Dual-AI Vision Meter Scanner (Gemini <-> Cloudflare Workers AI failover)
     if (request.method === 'POST' && url.pathname === '/api/ai/scan-meter') {
       try {

@@ -68,6 +68,8 @@ export const DISCO_PROFILES: DiscoProfile[] = [
 ];
 
 export type SlabCategory =
+  | 'lifeline-50'
+  | 'lifeline-100'
   | 'protected-100'
   | 'protected-200'
   | 'unprotected-100'
@@ -97,6 +99,28 @@ export interface SlabTier {
  * Crossing 200 kWh shifts the entire bill into unprotected slabs and increases fixed charges.
  */
 export const LESCO_SLABS: SlabTier[] = [
+  {
+    id: 'lifeline-50',
+    label: 'Life Line 1–50',
+    rangeText: '1 to 50 kWh',
+    minUnits: 0,
+    maxUnits: 50,
+    ratePkr: 3.95,
+    fixedChargePkr: 0,
+    isProtected: true,
+    riskLevel: 'safe',
+  },
+  {
+    id: 'lifeline-100',
+    label: 'Life Line 51–100',
+    rangeText: '51 to 100 kWh',
+    minUnits: 51,
+    maxUnits: 100,
+    ratePkr: 7.74,
+    fixedChargePkr: 0,
+    isProtected: true,
+    riskLevel: 'safe',
+  },
   {
     id: 'protected-100',
     label: 'Protected 1–100',
@@ -274,35 +298,41 @@ export function calculateLescoBill(
 
   let slab: SlabTier;
   let energyCharge = 0;
+  let isLifeline50 = false;
 
-  if (units <= 200 && isProtectedEligible) {
+  if (units <= 50 && isProtectedEligible) {
+    // NEPRA / KE / DISCO Life Line (<= 50 units): Rs 3.95/kWh, exempt from PTV fee
+    slab = LESCO_SLABS[0];
+    energyCharge = units * 3.95;
+    isLifeline50 = true;
+  } else if (units <= 200 && isProtectedEligible) {
     if (units <= 100) {
-      slab = LESCO_SLABS[0];
+      slab = LESCO_SLABS[2];
       energyCharge = units * 11.69;
     } else {
-      slab = LESCO_SLABS[1];
+      slab = LESCO_SLABS[3];
       energyCharge = 100 * 11.69 + (units - 100) * 14.16;
     }
   } else {
     // Unprotected progressive residential billing structure
     if (units <= 100) {
-      slab = LESCO_SLABS[2];
+      slab = LESCO_SLABS[4];
       energyCharge = units * 23.59;
     } else if (units <= 200) {
-      slab = LESCO_SLABS[3];
+      slab = LESCO_SLABS[5];
       energyCharge = 100 * 23.59 + (units - 100) * 30.07;
     } else if (units <= 300) {
-      slab = LESCO_SLABS[4];
+      slab = LESCO_SLABS[6];
       energyCharge = 100 * 23.59 + 100 * 30.07 + (units - 200) * 34.26;
     } else if (units <= 400) {
-      slab = LESCO_SLABS[5];
+      slab = LESCO_SLABS[7];
       energyCharge = 100 * 23.59 + 100 * 30.07 + 100 * 34.26 + (units - 300) * 39.15;
     } else if (units <= 500) {
-      slab = LESCO_SLABS[6];
+      slab = LESCO_SLABS[8];
       energyCharge =
         100 * 23.59 + 100 * 30.07 + 100 * 34.26 + 100 * 39.15 + (units - 400) * 41.36;
     } else if (units <= 600) {
-      slab = LESCO_SLABS[7];
+      slab = LESCO_SLABS[9];
       energyCharge =
         100 * 23.59 +
         100 * 30.07 +
@@ -311,7 +341,7 @@ export function calculateLescoBill(
         100 * 41.36 +
         (units - 500) * 42.78;
     } else if (units <= 700) {
-      slab = LESCO_SLABS[8];
+      slab = LESCO_SLABS[10];
       energyCharge =
         100 * 23.59 +
         100 * 30.07 +
@@ -321,8 +351,7 @@ export function calculateLescoBill(
         100 * 42.78 +
         (units - 600) * 43.92;
     } else {
-      slab = LESCO_SLABS[9];
-      // Above 700 units: all units billed at top slab rate
+      slab = LESCO_SLABS[11];
       energyCharge = units * 48.84;
     }
   }
@@ -330,7 +359,7 @@ export function calculateLescoBill(
   const fixedCharge = units > 0 ? slab.fixedChargePkr : 0;
   const electricityDuty = energyCharge * 0.015;
   const gst = (energyCharge + fixedCharge + electricityDuty) * 0.18;
-  const tvFee = units > 0 ? 35 : 0;
+  const tvFee = units > 0 && !isLifeline50 ? 35 : 0;
   const totalBill = Math.round(energyCharge + fixedCharge + electricityDuty + gst + tvFee);
 
   return {
